@@ -34,7 +34,7 @@ status=${PIPESTATUS[0]}
 
 # Count only "file:line: error:" lines, so a fatal
 # "mypy: error: ..." message is not taken as a code error.
-error_count=$(grep -cE '^[^:]+:[0-9]+(:[0-9]+)?: error:' "$OUTPUT_FILE")
+error_count=$(grep -cE '^[^:]+:[0-9]+(:[0-9]+)*: error:' "$OUTPUT_FILE")
 rm -f "$OUTPUT_FILE"
 
 if [ -z "$MAX_ERRORS" ]; then
