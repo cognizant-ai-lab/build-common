@@ -45,11 +45,15 @@ fi
 echo "mypy: ${error_count} errors (budget ${MAX_ERRORS})" \
   >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
-# A non-zero exit with no counted errors means mypy itself
-# failed (bad config, crash), not that the code has errors.
-if [ "$status" -ne 0 ] && [ "$error_count" -eq 0 ]; then
-  echo "::error::mypy exited with status ${status} but" \
-    "reported no errors."
+# mypy exits with 2 when a blocking error (for example a
+# syntax error) stops it before it checks every file, so
+# the count is not complete.  A non-zero exit with no
+# counted errors means mypy itself failed (bad config,
+# crash), not that the code has errors.
+if [ "$status" -gt 1 ] \
+    || { [ "$status" -ne 0 ] && [ "$error_count" -eq 0 ]; }; then
+  echo "::error::mypy exited with status ${status}, so it" \
+    "did not check every file."
   exit "$status"
 fi
 
