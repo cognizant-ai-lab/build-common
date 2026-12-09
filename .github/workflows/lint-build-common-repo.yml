@@ -69,6 +69,8 @@ jobs:
       lint-toolchain: ruff
       sources: scripts actions
       run-pylint: false
+      run-mypy: true
+      mypy-max-errors: '30'
       run-pytest: true
       run-shellcheck: false
       enable-slack: false

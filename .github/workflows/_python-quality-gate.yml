@@ -77,6 +77,30 @@ name: Python Quality Gate
         default: ''
         type: string
 
+      run-mypy:
+        description: >-
+          Run mypy.  Install mypy through the
+          requirements-build file.
+        required: false
+        default: false
+        type: boolean
+      mypy-command:
+        description: >-
+          Custom mypy command for repos with non-standard
+          invocation.  When empty, runs "mypy <sources>".
+        required: false
+        default: ''
+        type: string
+      mypy-max-errors:
+        description: >-
+          Highest mypy error count that still passes, so a
+          repo can turn on mypy before it fixes every error.
+          Lower it as errors are fixed; remove it at 0.
+          When empty, any mypy error fails the gate.
+        required: false
+        default: ''
+        type: string
+
       run-shellcheck:
         description: 'Run shellcheck on shell scripts'
         required: false
@@ -295,7 +319,7 @@ jobs:
         run: |
           bash -c "$LINT_CMD"
 
-      # ── Lint: ruff / legacy / pylint ─────────────────
+      # ── Lint: ruff / legacy / pylint / mypy ──────────
       # Compose the shared run-python-lint action instead
       # of reimplementing ruff, flake8, black, isort, and
       # pylint steps inline.  The action delegates to
@@ -309,6 +333,9 @@ jobs:
           sources: ${{ inputs.sources }}
           run-pylint: ${{ inputs.run-pylint }}
           pylint-command: ${{ inputs.pylint-command }}
+          run-mypy: ${{ inputs.run-mypy }}
+          mypy-command: ${{ inputs.mypy-command }}
+          mypy-max-errors: ${{ inputs.mypy-max-errors }}
           run-black-check: ${{ inputs.run-black-check }}
           run-isort-check: ${{ inputs.run-isort-check }}
           working-directory: ${{ inputs.working-directory }}

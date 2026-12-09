@@ -5,7 +5,7 @@ name: 'Run Python Lint'
 description: >-
   Run formatting and linting checks with a selectable
   toolchain (ruff or legacy flake8/black/isort), plus
-  optional pylint.
+  optional pylint and mypy.
 author: 'Cognizant AI Lab'
 
 inputs:
@@ -27,6 +27,22 @@ inputs:
     description: >-
       Custom pylint command. When empty, runs
       "pylint <sources>".
+    required: false
+    default: ''
+  run-mypy:
+    description: 'Run mypy on sources'
+    required: false
+    default: 'false'
+  mypy-command:
+    description: >-
+      Custom mypy command. When empty, runs
+      "mypy <sources>".
+    required: false
+    default: ''
+  mypy-max-errors:
+    description: >-
+      Highest mypy error count that still passes.  When
+      empty, any mypy error fails the step.
     required: false
     default: ''
   run-black-check:
@@ -106,3 +122,14 @@ runs:
         INPUT_SOURCES: ${{ inputs.sources }}
       run: >-
         "${{ github.action_path }}/scripts/run-pylint.sh"
+
+    - name: Run mypy
+      if: ${{ inputs.run-mypy == 'true' }}
+      working-directory: ${{ inputs.working-directory }}
+      shell: bash
+      env:
+        INPUT_MYPY_CMD: ${{ inputs.mypy-command }}
+        INPUT_MYPY_MAX_ERRORS: ${{ inputs.mypy-max-errors }}
+        INPUT_SOURCES: ${{ inputs.sources }}
+      run: >-
+        "${{ github.action_path }}/scripts/run-mypy.sh"
